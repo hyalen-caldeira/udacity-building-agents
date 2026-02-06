@@ -1,0 +1,6 @@
+[tool.mypy]
+mypy_path = "starter"
+
+[tool.pyright]
+include = ["starter"]
+extraPaths = ["starter"]
