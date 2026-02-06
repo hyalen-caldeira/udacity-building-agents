@@ -1,21 +1,63 @@
-# Environment
+# Environment variables
 .env
+.env.local
 
 # Python
 __pycache__/
 *.py[cod]
-*.egg-info/
-dist/
+*$py.class
+*.so
+.Python
 build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
 
-# Jupyter
-.ipynb_checkpoints/
+# Virtual environments
+.venv/
+venv/
+ENV/
 
-# ChromaDB
-starter/chromadb/
+# UV
+.uv/
 
-# Type checking
-.mypy_cache/
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Data
+data/*.json
+data/*.pkl
+data/*.csv
+
+# Logs
+*.log
+logs/
 
 # OS
 .DS_Store
+Thumbs.db

@@ -1,14 +1,14 @@
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Union, cast
 from dataclasses import dataclass, field
 import uuid
-from collections.abc import MutableSequence
+from collections.abc import MutableSequence, Iterable
 
 
 @dataclass
 class Document:
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     content: str = field(default_factory=str)
-    metadata: Dict[str, Any] = None
+    metadata: Optional[Dict[str, Any]] = None
 
 class Corpus(MutableSequence):
     def __init__(self, documents: Optional[List[Document]] = None):
@@ -17,10 +17,16 @@ class Corpus(MutableSequence):
     def __getitem__(self, index):
         return self._documents[index]
 
-    def __setitem__(self, index, value: Document):
-        if not isinstance(value, Document):
-            raise TypeError("Collection only supports Document items")
-        self._documents[index] = value
+    def __setitem__(self, index: Union[int, slice], value: object) -> None:
+        if isinstance(index, slice):
+            items = list(cast(Iterable[object], value))
+            if not all(isinstance(v, Document) for v in items):
+                raise TypeError("Collection only supports Document items")
+            self._documents[index] = cast(List[Document], items)
+        else:
+            if not isinstance(value, Document):
+                raise TypeError("Collection only supports Document items")
+            self._documents[index] = value
 
     def __delitem__(self, index):
         del self._documents[index]
@@ -28,7 +34,7 @@ class Corpus(MutableSequence):
     def __len__(self):
         return len(self._documents)
 
-    def insert(self, index, value: Document):
+    def insert(self, index: int, value: object) -> None:
         if not isinstance(value, Document):
             raise TypeError("Collection only supports Document items")
         self._documents.insert(index, value)

@@ -1,5 +1,5 @@
 import json
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, cast
 from pydantic import BaseModel, Field
 
 from lib.agents import AgentState
@@ -101,7 +101,7 @@ class AgentEvaluator:
         # Parse the structured response
         parser = PydanticOutputParser(model_class=JudgeEvaluation)
         try:
-            evaluation = parser.parse(judge_response)
+            evaluation: JudgeEvaluation = cast(JudgeEvaluation, parser.parse(judge_response))
         except Exception as e:
             print(f"Debug: Structured parsing error: {e}")
             print(f"Debug: Judge response content: {judge_response.content}")

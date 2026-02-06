@@ -1,9 +1,9 @@
-from typing import List, Optional, Dict, Any, Union
+from typing import List, Optional, Dict, Any, Union, cast
 from typing_extensions import TypedDict
 import chromadb
 from chromadb.utils import embedding_functions
 from chromadb.api.models.Collection import Collection as ChromaCollection
-from chromadb.api.types import EmbeddingFunction, QueryResult, GetResult
+from chromadb.api.types import EmbeddingFunction, QueryResult, GetResult, WhereDocument
 
 from lib.loaders import PDFLoader
 from lib.documents import Document, Corpus
@@ -97,11 +97,14 @@ class VectorStore:
             >>> for doc, distance in zip(results['documents'][0], results['distances'][0]):
             ...     print(f"Similarity: {1-distance:.3f}, Content: {doc[:100]}...")
         """
+        where_doc: Optional[WhereDocument] = cast(
+            Optional[WhereDocument], where_document
+        )
         return self._collection.query(
             query_texts=query_texts,
             n_results=n_results,
             where=where,
-            where_document=where_document,
+            where_document=where_doc,
             include=['documents', 'distances', 'metadatas']
         )
 

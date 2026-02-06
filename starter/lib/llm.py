@@ -1,4 +1,4 @@
-from typing import List, Optional, Dict, Any, Union
+from typing import List, Optional, Dict, Any, Union, Type
 from pydantic import BaseModel
 from openai import OpenAI
 from lib.messages import (
@@ -54,7 +54,7 @@ class LLM:
 
     def invoke(self,
                input: Union[str, BaseMessage, List[BaseMessage]],
-               response_format: BaseModel = None,) -> AIMessage:
+               response_format: Optional[Type[BaseModel]] = None,) -> AIMessage:
         messages = self._convert_input(input)
         payload = self._build_payload(messages)
         if response_format:

@@ -3,7 +3,7 @@ import json
 
 from .state_machine import StateMachine, Step, EntryPoint, Termination, Run
 from .llm import LLM
-from .messages import AIMessage, UserMessage, SystemMessage, ToolMessage
+from .messages import AIMessage, BaseMessage, UserMessage, SystemMessage, ToolMessage
 from .tooling import Tool, ToolCall
 from .memory import ShortTermMemory
 
@@ -65,7 +65,7 @@ class Agent:
             tools=self.tools
         )
 
-        response = llm.invoke(state["messages"])
+        response = llm.invoke(cast(List[BaseMessage], state["messages"]))
         tool_calls = response.tool_calls if response.tool_calls else None
 
         current_total = state.get("total_tokens", 0)
@@ -137,11 +137,11 @@ class Agent:
         machine.connect(message_prep, llm_processor)
         
         # Transition based on whether there are tool calls
-        def check_tool_calls(state: AgentState) -> Union[Step[AgentState], str]:
+        def check_tool_calls(state: AgentState) -> str:
             """Transition logic: Check if there are tool calls"""
             if state.get("current_tool_calls"):
-                return tool_executor
-            return termination
+                return tool_executor.step_id
+            return termination.step_id
         
         machine.connect(llm_processor, [tool_executor, termination], check_tool_calls)
         machine.connect(tool_executor, llm_processor)  # Go back to llm after tool execution
@@ -166,7 +166,7 @@ class Agent:
 
         # Get previous messages from last run if available
         previous_messages = []
-        last_run: Run = self.memory.get_last_object(session_id)
+        last_run: Optional[Run] = self.memory.get_last_object(session_id)
         if last_run:
             last_state = last_run.get_final_state()
             if last_state:
