@@ -78,12 +78,15 @@ class Agent:
             tool_calls=tool_calls,
         )
 
-        return {
-            "messages": state["messages"] + [ai_message],
-            "current_tool_calls": tool_calls,
-            "session_id": state["session_id"],
-            "total_tokens": current_total,
-        }
+        return cast(
+            Dict[str, Any],
+            {
+                "messages": state["messages"] + [ai_message],
+                "current_tool_calls": tool_calls,
+                "session_id": state["session_id"],
+                "total_tokens": current_total,
+            },
+        )
 
     def _tool_step(self, state: AgentState) -> Dict[str, Any]:
         """Step logic: Execute any pending tool calls"""
@@ -107,11 +110,14 @@ class Agent:
                 tool_messages.append(tool_message)
         
         # Clear tool calls and add results to messages
-        return {
-            "messages": state["messages"] + tool_messages,
-            "current_tool_calls": None,
-            "session_id": state["session_id"]
-        }
+        return cast(
+            Dict[str, Any],
+            {
+                "messages": state["messages"] + tool_messages,
+                "current_tool_calls": None,
+                "session_id": state["session_id"],
+            },
+        )
 
     def _create_state_machine(self) -> StateMachine[AgentState]:
         """Create the internal state machine for the agent"""
@@ -166,14 +172,17 @@ class Agent:
             if last_state:
                 previous_messages = last_state["messages"]
 
-        initial_state: AgentState = {
-            "user_query": query,
-            "instructions": self.instructions,
-            "messages": previous_messages,
-            "current_tool_calls": None,
-            "total_tokens": 0,
-            "session_id": session_id,
-        }
+        initial_state = cast(
+            AgentState,
+            {
+                "user_query": query,
+                "instructions": self.instructions,
+                "messages": previous_messages,
+                "current_tool_calls": None,
+                "total_tokens": 0,
+                "session_id": session_id,
+            },
+        )
 
         run_object = self.workflow.run(initial_state)
         
